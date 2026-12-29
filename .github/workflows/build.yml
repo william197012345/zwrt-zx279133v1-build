@@ -17,13 +17,14 @@ on:
   workflow_dispatch:
     inputs:
       device:
-        description: "目标机型（默认 SK-D840N；编 SK-D847N 选 skyworth_sk-d847n）"
+        description: "目标机型（默认 SK-D840N；SK-D847N 选 skyworth_sk-d847n，SK-D849N CU 选 skyworth_sk-d849n-cu）"
         type: choice
         required: true
         default: skyworth_sk-d840n
         options:
           - skyworth_sk-d840n
           - skyworth_sk-d847n
+          - skyworth_sk-d849n-cu
           - skyworth_sk-d841n
           - zte_f7005mv3
           - cmdc_hx5-9salite
@@ -378,7 +379,7 @@ jobs:
             echo ""
             echo "产物：\`*-squashfs-sysupgrade.bin\`（正式固件）、\`*-initramfs.itb\`（内存版/救砖）、\`sha256sums\`、\`*.manifest\`"
             echo ""
-            echo "刷机提示：先 \`sha256sum\` 核对，再 sysupgrade；首刷/救砖用 initramfs.itb 走 TFTP，\`bootm\` 记得带 FIT 配置号（如 \`#conf@133\`）。"
+            echo "刷机提示：先 \`sha256sum\` 核对，再 sysupgrade；首刷/救砖用 initramfs.itb 走 TFTP，\`bootm\` 记得带 FIT 配置号（D840N/D847N 用 \`#conf@133\`，SK-D849N CU 用 \`#config-1\`，详见 README 与上游刷机文档）。"
           } > build/notes.md
           cat build/notes.md
 
