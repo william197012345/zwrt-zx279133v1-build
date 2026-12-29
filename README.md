@@ -91,9 +91,9 @@
 3. 产物文件名是 `zwrt-zte-zx279133-skyworth_sk-d849n-cu-*`，Release tag 为 `skyworth-sk-d849n-cu-<日期>-<sha>-r<次数>`。
 4. **刷机前务必看第四节 D849N-CU 专节**：它的分区布局、TFTP 引导参数和首次刷完后的 U-Boot 环境变量都与 D840N/D847N 不同，严禁套用旧命令。
 
-> 说明：上游 `skyworth_sk-d849n-cu` profile 目前**未自动附带** Wi-Fi 6 包（与 D847N 不同），本仓库也不额外加；
-> 若实机需要无线，可在 `extra_packages` 里按 D847N 的包名补 `kmod-mt7915e kmod-mt7916-firmware wpad-openssl`，并自行验证。
-> 上游将该机型标记为 **测试 / 未实机验证**，首次刷机请先完整备份 4 个只读分区。
+> 说明：上游 `skyworth_sk-d849n-cu` profile 原本未附带 Wi-Fi 6 包；本仓库在编译该机型时会自动在构建阶段向该 profile 追加
+> `wpad-openssl iw wifi-scripts wireless-regdb kmod-mt7915e kmod-mt7916-firmware zte-wlan-caldata`，
+> 不需要再在 `extra_packages` 里手动补。上游仍将该机型标记为 **测试 / 未实机验证**，首次刷机请先完整备份 4 个只读分区。
 
 | 输入 | 默认 | 说明 |
 |---|---|---|
