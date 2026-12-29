@@ -93,7 +93,9 @@
 
 > 说明：上游 `skyworth_sk-d849n-cu` profile 原本未附带 Wi-Fi 6 包；本仓库在编译该机型时会自动在构建阶段向该 profile 追加
 > `wpad-openssl iw wifi-scripts wireless-regdb kmod-mt7915e kmod-mt7916-firmware zte-wlan-caldata`，
-> 不需要再在 `extra_packages` 里手动补。上游仍将该机型标记为 **测试 / 未实机验证**，首次刷机请先完整备份 4 个只读分区。
+> 不需要再在 `extra_packages` 里手动补。同时还修复上游 DTS 未把 `p4-2` / `p4-4` 复用为 PCIe、未限制 Gen1 和缺 `zte,pcie-retrain`
+> 的问题（否则两个 PCIe 根端口只有 Root Port、扫不到 MT7916，LuCI 因无 `wifi-device` 而隐藏“无线”菜单）。
+> 上游仍将该机型标记为 **测试 / 未实机验证**，首次刷机请先完整备份 4 个只读分区。
 
 | 输入 | 默认 | 说明 |
 |---|---|---|
