@@ -209,6 +209,46 @@ jobs:
           PY
           cat "$MK"
 
+      - name: SK-D849N CU 修复 PCIe 引脚复用与链路配置
+        if: inputs.device == 'skyworth_sk-d849n-cu'
+        run: |
+          DTS="$ZWRT_DIR/target/linux/zte/files/arch/arm64/boot/dts/zte/zx279133-skyworth-d849n-cu.dts"
+          [ -f "$DTS" ] || { echo "::error::找不到上游 DTS：$DTS"; exit 1; }
+          python3 - "$DTS" <<'PY'
+          import pathlib
+          import sys
+
+          p = pathlib.Path(sys.argv[1])
+          text = p.read_text(encoding="utf-8")
+          if "pinctrl-0 = <&pcie0_pins &pcie1_pins>;" in text:
+              print("DTS 已包含 PCIe pinmux 修复，跳过")
+              raise SystemExit(0)
+          pin_anchor = "&msi0 {\n\tstatus = \"okay\";\n};"
+          pin_block = (
+              "&pcie0_pins {\n\tpins = \"p4-2\";\n};\n\n"
+              "&pcie1_pins {\n\tpins = \"p4-4\";\n};\n\n"
+          )
+          old_pcie0 = "&pcie0 {\n\tstatus = \"okay\";\n};"
+          new_pcie0 = (
+              "&pcie0 {\n\tpinctrl-names = \"default\";\n"
+              "\tpinctrl-0 = <&pcie0_pins &pcie1_pins>;\n"
+              "\tmax-link-speed = <1>;\n\tstatus = \"okay\";\n};"
+          )
+          old_pcie1 = "&pcie1 {\n\tstatus = \"okay\";\n};"
+          new_pcie1 = (
+              "&pcie1 {\n\tmax-link-speed = <1>;\n"
+              "\tzte,pcie-retrain;\n\tstatus = \"okay\";\n};"
+          )
+          if pin_anchor not in text or old_pcie0 not in text or old_pcie1 not in text:
+              raise SystemExit(f"找不到 PCIe 节点插入点: {p}")
+          text = text.replace(pin_anchor, pin_block + pin_anchor, 1)
+          text = text.replace(old_pcie0, new_pcie0, 1)
+          text = text.replace(old_pcie1, new_pcie1, 1)
+          p.write_text(text, encoding="utf-8")
+          print("已修复 SK-D849N CU DTS 的 PCIe pinmux / Gen1 / retrain")
+          PY
+          tail -45 "$DTS"
+
       # 必须在 clone 之后恢复：缓存目录就在 zwrt/ 里面
       # 用 restore + 单独的 save 两步（而不是 actions/cache 的合一版）：
       #   合一版只在 job 成功时才保存缓存，编译一失败缓存全丢、下次又从头来。
