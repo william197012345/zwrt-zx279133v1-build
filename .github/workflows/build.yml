@@ -177,6 +177,38 @@ jobs:
           echo "date=${DATE}" >> "$GITHUB_OUTPUT"
           echo "tag=$(echo "${{ inputs.device }}" | tr '_' '-')-${DATE}-${SHA}-r${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
 
+      - name: SK-D849N CU profile 直接附带 Wi-Fi 6 包
+        if: inputs.device == 'skyworth_sk-d849n-cu'
+        run: |
+          MK="$ZWRT_DIR/target/linux/zte/image/boards/community/skyworth_sk-d849n-cu.mk"
+          [ -f "$MK" ] || { echo "::error::找不到上游 profile：$MK"; exit 1; }
+          python3 - "$MK" <<'PY'
+          import pathlib
+          import sys
+
+          p = pathlib.Path(sys.argv[1])
+          text = p.read_text(encoding="utf-8")
+          if "kmod-mt7916-firmware" in text:
+              print("profile 已包含 Wi-Fi 6 包，跳过")
+              raise SystemExit(0)
+          anchor = "  SUPPORTED_DEVICES += skyworth,sk-d849n-cu\n"
+          if anchor not in text:
+              raise SystemExit(f"找不到 profile 插入点: {p}")
+          block = (
+              "  DEVICE_PACKAGES += \\\n"
+              "\twpad-openssl \\\n"
+              "\tiw \\\n"
+              "\twifi-scripts \\\n"
+              "\twireless-regdb \\\n"
+              "\tkmod-mt7915e \\\n"
+              "\tkmod-mt7916-firmware \\\n"
+              "\tzte-wlan-caldata\n"
+          )
+          p.write_text(text.replace(anchor, block + anchor, 1), encoding="utf-8")
+          print("已为 SK-D849N CU profile 追加 Wi-Fi 6 包")
+          PY
+          cat "$MK"
+
       # 必须在 clone 之后恢复：缓存目录就在 zwrt/ 里面
       # 用 restore + 单独的 save 两步（而不是 actions/cache 的合一版）：
       #   合一版只在 job 成功时才保存缓存，编译一失败缓存全丢、下次又从头来。
